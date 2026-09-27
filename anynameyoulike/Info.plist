@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Exposes Documents in the Files app, so kalla.json can be read and
+	     edited by hand. Xcode generates the rest of this file from the
+	     INFOPLIST_KEY_* build settings and merges it over these keys;
+	     UIFileSharingEnabled has no such setting, which is why the file
+	     exists at all. -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+
+	<!-- When-in-use only, and only asked for when the MBTA screen opens.
+	     There is no "always" key here on purpose: the app has no reason to
+	     know where you are while it is closed. -->
+	<!-- Only ever requested when you arm an arrival alert, and only so the
+	     system can wake the app when you reach the stop. Monitoring stops
+	     the moment the alert fires or you cancel it. -->
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Used only while an arrival alert is set, so your phone can wake you when you are near your stop even if it is locked. Nothing is tracked otherwise.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Finds the nearest bus stop so the app can show you the next arrivals. Only used while the MBTA screen is open.</string>
+
+	<!-- Canvas assignments are refreshed in the background so reminders
+	     stay honest: work handed in on a laptop stops nagging, and work
+	     posted mid-week gets a reminder without the app being opened. -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>steps.anynameyoulike.canvas.refresh</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<!-- The location screen talks to a helper on the Mac over the LAN.
+	     Plain HTTP to a private address needs the ATS exception, and iOS
+	     gates local-network access behind its own prompt. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connects to a helper on your Mac to set the device location.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
