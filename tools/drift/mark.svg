@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softglow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="pinG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26354C"/>
+      <stop offset="1" stop-color="#121926"/>
+    </linearGradient>
+    <linearGradient id="feltG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6DAC2"/>
+      <stop offset="1" stop-color="#CBBA9B"/>
+    </linearGradient>
+    <clipPath id="pinClip">
+      <path d="M256 478 C256 478 388 308 388 196 A132 132 0 1 0 124 196 C124 308 256 478 256 478 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- pin body -->
+  <path d="M256 478 C256 478 388 308 388 196 A132 132 0 1 0 124 196 C124 308 256 478 256 478 Z"
+        fill="url(#pinG)" stroke="#4FF3EA" stroke-width="11" stroke-linejoin="round"/>
+
+  <!-- tripwires -->
+  <g clip-path="url(#pinClip)" opacity="0.85">
+    <line x1="110" y1="268" x2="402" y2="150" stroke="#4FF3EA" stroke-width="2.5" opacity="0.55"/>
+    <line x1="110" y1="132" x2="402" y2="262" stroke="#FF4655" stroke-width="2.5" opacity="0.45"/>
+    <circle cx="140" cy="256" r="5" fill="#4FF3EA" filter="url(#softglow)"/>
+    <circle cx="372" cy="240" r="5" fill="#FF4655" filter="url(#softglow)"/>
+  </g>
+
+  <!-- hat crown -->
+  <path d="M198 150 L198 124 Q198 99 222 97 L290 97 Q314 99 314 124 L314 150 Z" fill="url(#feltG)"/>
+  <path d="M198 116 L314 116 L314 134 L198 134 Z" fill="#1E2736"/>
+  <!-- hat brim -->
+  <ellipse cx="256" cy="151" rx="114" ry="23" fill="url(#feltG)"/>
+  <ellipse cx="256" cy="147" rx="114" ry="23" fill="#EFE5D0"/>
+
+  <!-- mask plate -->
+  <path d="M202 158 L310 158 L310 224 Q310 272 256 282 Q202 272 202 224 Z" fill="#F2EBDD"/>
+  <path d="M202 158 L256 158 L256 282 Q202 272 202 224 Z" fill="#E4DAC6"/>
+
+  <!-- visor housing -->
+  <rect x="206" y="176" width="100" height="56" rx="27" fill="#1B2432"/>
+
+  <!-- the eye -->
+  <circle cx="256" cy="204" r="21" fill="none" stroke="#4FF3EA" stroke-width="5" filter="url(#softglow)"/>
+  <circle cx="256" cy="204" r="11" fill="#4FF3EA" filter="url(#glow)"/>
+  <circle cx="250" cy="199" r="3.5" fill="#FFFFFF" opacity="0.9"/>
+
+  <!-- grill vents -->
+  <g fill="#2A3444">
+    <rect x="232" y="244" width="48" height="5" rx="2.5"/>
+    <rect x="238" y="256" width="36" height="5" rx="2.5"/>
+  </g>
+
+  <!-- radar ping at the tip -->
+  <g fill="none" stroke="#4FF3EA" stroke-linecap="round">
+    <path d="M214 352 A56 56 0 0 0 298 352" stroke-width="6" opacity="0.30"/>
+    <path d="M230 376 A36 36 0 0 0 282 376" stroke-width="6" opacity="0.55"/>
+  </g>
+  <circle cx="256" cy="404" r="13" fill="#FF4655" filter="url(#softglow)"/>
+</svg>
