@@ -1,0 +1,107 @@
+#!/bin/bash
+# drift — turn the location helper on and off.
+#
+#   tools/drift/drift start | stop | restart | status
+#
+# Nothing here installs itself. There is no launch agent and no login item:
+# the helper runs only while you have asked for it to, and a reboot leaves
+# it off. Stopping it reverts the phone to its real location, because the
+# simulated one is a live session rather than a setting.
+
+set -u
+
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$SCRIPT_DIR/../.." && pwd)
+
+# pymobiledevice3 lives with the framework Python, not /usr/bin/python3.
+PY_BIN="/Library/Frameworks/Python.framework/Versions/3.13/bin"
+PATTERN="tools/drift/driftd.py"
+PORT="${DRIFT_PORT:-8765}"
+# HOME is not guaranteed: launchd and `env -i` both omit it, and set -u
+# turns that into a crash before anything useful happens.
+STATE="${HOME:-/Users/$(/usr/bin/id -un)}/.local/state/drift"
+LOG="$STATE/driftd.log"
+
+running() { /usr/bin/pgrep -f "$PATTERN" > /dev/null 2>&1; }
+
+report() {
+    if ! running; then
+        echo "drift is off"
+        return 1
+    fi
+    local body
+    body=$(/usr/bin/curl -s --max-time 10 "http://127.0.0.1:$PORT/status" 2>/dev/null)
+    if [ -z "$body" ]; then
+        echo "drift is starting (not answering on $PORT yet)"
+        return 0
+    fi
+    LAN=$(/usr/sbin/ipconfig getifaddr en0 2>/dev/null || echo 127.0.0.1) \
+    PORT="$PORT" "$PY_BIN/python3" -c '
+import json, os, sys
+d = json.load(sys.stdin)
+where = d["coord"]
+print("drift is on  ->  http://%s:%s" % (os.environ.get("LAN", "<this mac>"), os.environ["PORT"]))
+print("  device  %s" % d["device"]["name"])
+print("  tunnel  %s" % ("up" if d["tunnel"]["alive"] else "DOWN"))
+print("  holding %s" % ("%.5f, %.5f" % (where["lat"], where["lon"]) if where else "nothing (real location)"))
+' <<< "$body"
+}
+
+start() {
+    if running; then
+        echo "already on"
+        report
+        return 0
+    fi
+    /bin/mkdir -p "$STATE"
+    cd "$REPO" || exit 1
+    # --detach does the real work: nohup and disown are not enough to
+    # survive the session that launched this.
+    PATH="$PY_BIN:$PATH" "$PY_BIN/python3" -u "$REPO/$PATTERN" --detach \
+        >> "$LOG" 2>&1 < /dev/null
+    echo "starting drift — the tunnel takes about half a minute"
+    echo "  log: $LOG"
+    # Give it long enough to be worth reporting on.
+    local waited=0
+    while [ "$waited" -lt 75 ]; do
+        /bin/sleep 3
+        waited=$(( waited + 3 ))
+        if /usr/bin/curl -s --max-time 5 "http://127.0.0.1:$PORT/status" > /dev/null 2>&1; then
+            report
+            return 0
+        fi
+        running || { echo "drift died on startup — see $LOG"; return 1; }
+    done
+    echo "still not answering after ${waited}s — see $LOG"
+    return 1
+}
+
+stop() {
+    if ! running; then
+        echo "drift is already off"
+        return 0
+    fi
+    /usr/bin/pkill -f "$PATTERN" 2>/dev/null
+    /bin/sleep 2
+    # The tunnel and the location session are its children, and outlive it
+    # when it goes down hard.
+    /usr/bin/pkill -f "simulate-location" 2>/dev/null
+    /usr/bin/pkill -f "remote start-tunnel" 2>/dev/null
+    /bin/sleep 1
+    if running; then
+        echo "drift would not stop — still running"
+        return 1
+    fi
+    echo "drift is off. The phone is back on its real location."
+}
+
+case "${1:-status}" in
+    start)   start ;;
+    stop)    stop ;;
+    restart) stop; start ;;
+    status)  report ;;
+    *)
+        echo "usage: $(basename "$0") start|stop|restart|status" >&2
+        exit 2
+        ;;
+esac
