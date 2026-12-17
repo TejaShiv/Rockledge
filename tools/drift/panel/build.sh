@@ -15,9 +15,16 @@ mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
 swiftc -O -parse-as-library -target arm64-apple-macos14.0 \
     -o "$BUNDLE/Contents/MacOS/TejaFlixPanel" "$SRC/ControlPanel.swift"
 
-# Carry the existing artwork over if there is an app to replace.
-if [ -f "$APP/Contents/Resources/applet.icns" ]; then
+# The icon ships with the source. It used to be copied off the app being
+# replaced, which meant a build with no app already installed produced a
+# bundle with an empty Resources and a blank tile in the Dock -- and the
+# failure was silent, because an .app with no icon still launches.
+if [ -f "$SRC/applet.icns" ]; then
+    cp "$SRC/applet.icns" "$BUNDLE/Contents/Resources/applet.icns"
+elif [ -f "$APP/Contents/Resources/applet.icns" ]; then
     cp "$APP/Contents/Resources/applet.icns" "$BUNDLE/Contents/Resources/applet.icns"
+else
+    echo "warning: no applet.icns found; the Dock tile will be blank" >&2
 fi
 
 cat > "$BUNDLE/Contents/Info.plist" <<'PLIST'
