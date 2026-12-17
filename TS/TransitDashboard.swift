@@ -12,6 +12,11 @@ struct TransitDashboard: View {
     /// The stop the alert will be set for. Starts as whichever stop the
     /// screen is showing, and a search replaces it.
     @State private var target: TransitStop?
+
+    /// Set by hand when you want the home stop regardless of being nowhere
+    /// near it. Not persisted: being out of the area is about where you are
+    /// standing, so the question is worth asking again next time.
+    @State private var showHomeStopAnyway = false
     @State private var searching = false
     @FocusState private var searchFocused: Bool
     private var motion: MotionTilt { Shared.motion }
@@ -56,12 +61,16 @@ struct TransitDashboard: View {
 
                 ScrollView {
                     VStack(spacing: 12) {
-                        arrivalPanel
-                        nextPanel
-                        if !transit.alerts.isEmpty { alertsPanel }
-                        pickerPanel
-                        arrivalsPanel
-                        directionsPanel
+                        if transit.outOfArea && !showHomeStopAnyway {
+                            outOfAreaPanel
+                        } else {
+                            arrivalPanel
+                            nextPanel
+                            if !transit.alerts.isEmpty { alertsPanel }
+                            pickerPanel
+                            arrivalsPanel
+                            directionsPanel
+                        }
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 4)
@@ -987,6 +996,52 @@ struct TransitDashboard: View {
     }
 
     // MARK: Arrivals
+
+    /// What the screen shows when you are outside the system.
+    ///
+    /// The whole screen, not a banner over the usual one. Four arrivals for
+    /// a stop a thousand miles away are not information you can act on, and
+    /// leaving them up only makes you read them before deciding they were
+    /// useless.
+    private var outOfAreaPanel: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("nothing nearby")
+                .font(.system(size: 9, weight: .black))
+                .tracking(1.6)
+                .foregroundStyle(Palette.bone.opacity(0.3))
+
+            HStack(spacing: 10) {
+                Image(systemName: "mappin.slash")
+                    .font(.system(size: 18, weight: .black))
+                    .foregroundStyle(Palette.redHot.opacity(0.75))
+                Text("you are out of the MBTA")
+                    .font(.system(size: 20, weight: .black))
+                    .foregroundStyle(Palette.bone.opacity(0.9))
+            }
+
+            Text("The MBTA only runs around Boston, and there is no stop within range of where you are. Your location is working — there is simply nothing here to show.")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Palette.bone.opacity(0.4))
+                .fixedSize(horizontal: false, vertical: true)
+
+            Button {
+                haptics.soft()
+                showHomeStopAnyway = true
+            } label: {
+                Text("show the home stop anyway")
+                    .font(.system(size: 12, weight: .black))
+                    .tracking(0.8)
+                    .foregroundStyle(Palette.bone.opacity(0.75))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(Capsule().fill(Palette.steel))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassBackdrop(cornerRadius: 28, tint: Palette.bone.opacity(0.06))
+    }
 
     private var arrivalsPanel: some View {
         VStack(alignment: .leading, spacing: 10) {
