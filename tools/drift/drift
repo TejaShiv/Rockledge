@@ -16,24 +16,36 @@ REPO=$(cd "$SCRIPT_DIR/../.." && pwd)
 # pymobiledevice3 lives with the framework Python, not /usr/bin/python3.
 PY_BIN="/Library/Frameworks/Python.framework/Versions/3.13/bin"
 PATTERN="tools/drift/driftd.py"
+# pgrep -f matches a whole command line, arguments included, so the bare
+# path above also matches anything that merely *names* driftd.py — a
+# `grep -l something <every file in the repo>` did exactly that and made
+# drift look alive while nothing was listening. Requiring the interpreter
+# in front of it keeps the match to the daemon itself.
+PROC_RE="[Pp]ython[0-9.]* -u [^ ]*tools/drift/driftd\\.py"
 PORT="${DRIFT_PORT:-8765}"
 # HOME is not guaranteed: launchd and `env -i` both omit it, and set -u
 # turns that into a crash before anything useful happens.
 STATE="${HOME:-/Users/$(/usr/bin/id -un)}/.local/state/drift"
 LOG="$STATE/driftd.log"
 
-running() { /usr/bin/pgrep -f "$PATTERN" > /dev/null 2>&1; }
+running()   { /usr/bin/pgrep -f "$PROC_RE" > /dev/null 2>&1; }
+# The one answer that cannot be faked by another process: is anything
+# actually serving on the port.
+answering() { /usr/bin/curl -s --max-time 5 "http://127.0.0.1:$PORT/status" > /dev/null 2>&1; }
 
 report() {
-    if ! running; then
-        echo "drift is off"
-        return 1
-    fi
     local body
     body=$(/usr/bin/curl -s --max-time 10 "http://127.0.0.1:$PORT/status" 2>/dev/null)
+    # Decided on the port first, and on the process only to tell "still
+    # coming up" from "not there". The other way round reports a daemon
+    # that is not serving anything as though it were.
     if [ -z "$body" ]; then
-        echo "drift is starting (not answering on $PORT yet)"
-        return 0
+        if running; then
+            echo "drift is starting (not answering on $PORT yet)"
+            return 0
+        fi
+        echo "drift is off"
+        return 1
     fi
     LAN=$(/usr/sbin/ipconfig getifaddr en0 2>/dev/null || echo 127.0.0.1) \
     PORT="$PORT" "$PY_BIN/python3" -c '
@@ -48,7 +60,7 @@ print("  holding %s" % ("%.5f, %.5f" % (where["lat"], where["lon"]) if where els
 }
 
 start() {
-    if running; then
+    if answering || running; then
         echo "already on"
         report
         return 0
@@ -77,18 +89,18 @@ start() {
 }
 
 stop() {
-    if ! running; then
+    if ! answering && ! running; then
         echo "drift is already off"
         return 0
     fi
-    /usr/bin/pkill -f "$PATTERN" 2>/dev/null
+    /usr/bin/pkill -f "$PROC_RE" 2>/dev/null
     /bin/sleep 2
     # The tunnel and the location session are its children, and outlive it
     # when it goes down hard.
     /usr/bin/pkill -f "simulate-location" 2>/dev/null
     /usr/bin/pkill -f "remote start-tunnel" 2>/dev/null
     /bin/sleep 1
-    if running; then
+    if answering || running; then
         echo "drift would not stop — still running"
         return 1
     fi

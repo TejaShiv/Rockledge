@@ -39,6 +39,12 @@ struct Service: Identifiable, Hashable {
     let stopCommand: String
     /// Starting takes long enough that the panel should say so.
     let slowStart: Bool
+    /// A command that proves the service is actually serving, where there
+    /// is one. Preferred over the process match: pgrep -f compares whole
+    /// command lines, so anything that merely names the file counts as a
+    /// hit, and a `grep -l ... driftd.py ...` over the repo really did
+    /// make drift read as alive while nothing was listening.
+    var probe: String? = nil
 }
 
 let services: [Service] = [
@@ -57,10 +63,13 @@ let services: [Service] = [
         id: "drift",
         name: "drift",
         blurb: "phone location",
-        pattern: "tools/drift/drif[t]d.py",
+        // Requires the interpreter, so a command that only mentions the
+        // file is not mistaken for the daemon running it.
+        pattern: "[Pp]ython[0-9.]* -u [^ ]*tools/drift/drif[t]d[.]py",
         startCommand: "/Users/tejas/Projects/Personal/tally/tools/drift/drift start > /dev/null 2>&1 &",
         stopCommand: "/Users/tejas/Projects/Personal/tally/tools/drift/drift stop > /dev/null 2>&1",
-        slowStart: true
+        slowStart: true,
+        probe: "/usr/bin/curl -s --max-time 3 http://127.0.0.1:8765/status"
     ),
 ]
 
@@ -87,10 +96,16 @@ final class Panel: ObservableObject {
             var notes: [String: String] = [:]
 
             for service in services {
-                let hit = Shell.capture(
-                    "/usr/bin/pgrep -f \(shellQuote(service.pattern)) > /dev/null 2>&1 && echo y || echo n"
-                )
-                let up = hit == "y"
+                let up: Bool
+                if let probe = service.probe {
+                    // Serving beats existing: a process that is up but not
+                    // answering is not a service anyone can use.
+                    up = !Shell.capture(probe).isEmpty
+                } else {
+                    up = Shell.capture(
+                        "/usr/bin/pgrep -f \(shellQuote(service.pattern)) > /dev/null 2>&1 && echo y || echo n"
+                    ) == "y"
+                }
                 live[service.id] = up
                 if service.id == "drift" {
                     notes[service.id] = up ? driftDetail() : ""
@@ -195,7 +210,8 @@ struct Row: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 13)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5))
     }
 
     private var subtitle: String {
@@ -216,6 +232,7 @@ struct PanelView: View {
         }
         .padding(16)
         .frame(width: 340)
+        .background(.ultraThinMaterial)
         .onAppear { panel.begin() }
     }
 }
