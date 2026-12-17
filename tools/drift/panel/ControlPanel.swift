@@ -58,8 +58,8 @@ let services: [Service] = [
         name: "drift",
         blurb: "phone location",
         pattern: "tools/drift/drif[t]d.py",
-        startCommand: "/Users/tejas/tally/tools/drift/drift start > /dev/null 2>&1 &",
-        stopCommand: "/Users/tejas/tally/tools/drift/drift stop > /dev/null 2>&1",
+        startCommand: "/Users/tejas/Projects/Personal/tally/tools/drift/drift start > /dev/null 2>&1 &",
+        stopCommand: "/Users/tejas/Projects/Personal/tally/tools/drift/drift stop > /dev/null 2>&1",
         slowStart: true
     ),
 ]

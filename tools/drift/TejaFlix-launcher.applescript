@@ -4,7 +4,7 @@
 -- cannot do rows, so the actions are a list instead, each labelled with the
 -- service it belongs to, and the title carries the live state of both.
 
-set driftScript to "/Users/tejas/tally/tools/drift/drift"
+set driftScript to "/Users/tejas/Projects/Personal/tally/tools/drift/drift"
 set flixBinary to "/Users/tejas/Applications/TejaFlix/TejaFlix"
 
 on isRunning(pattern)
