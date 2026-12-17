@@ -922,7 +922,9 @@ struct TransitDashboard: View {
     @ViewBuilder
     private var notices: some View {
         VStack(spacing: 5) {
-            if transit.usedFallback {
+            if transit.outOfArea {
+                notice("no stops near you — showing the home stop", icon: "mappin.slash")
+            } else if transit.usedFallback {
                 notice("using the home stop — location is off", icon: "location.slash.fill")
             }
             if transit.isStale, let at = transit.fetchedAt {

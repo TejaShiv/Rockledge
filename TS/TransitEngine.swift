@@ -157,6 +157,13 @@ final class Transit {
     /// Showing the home stop because location was refused or unavailable.
     private(set) var usedFallback = false
 
+    /// A fix came back fine, but the MBTA has no stop within the search
+    /// radius of it — you are outside the system, not missing a location.
+    /// Distinct from `usedFallback`, which blames the fix: telling someone
+    /// in North Carolina that location is off sends them to Settings to
+    /// fix something that is not broken.
+    private(set) var outOfArea = false
+
     /// The last refresh failed and everything on screen is from the one
     /// before it. Not an error state: the screen stays useful.
     private(set) var isStale = false
@@ -187,6 +194,7 @@ final class Transit {
         alerts = dashboard.alerts
         fetchedAt = dashboard.fetchedAt
         usedFallback = dashboard.usedFallback
+        outOfArea = false
         isStale = dashboard.fetchedAt != nil
 
         let home = Store.document.transitHome
@@ -299,6 +307,7 @@ final class Transit {
 
         var fellBack = false
         var target = baseStop
+        outOfArea = false
 
         if locating {
             if let here = await finder.coordinate() {
@@ -313,6 +322,13 @@ final class Transit {
                 if let found {
                     finish(stop: found.stop, arrivals: found.arrivals, fallback: false)
                     return
+                }
+                // A fix, and nothing around it. The home stop is about to go
+                // on screen, and it is a thousand miles away: whatever else
+                // happens, it must not be labelled as near you.
+                if nearbyStops.isEmpty {
+                    outOfArea = true
+                    fellBack = true
                 }
             } else {
                 fellBack = true
