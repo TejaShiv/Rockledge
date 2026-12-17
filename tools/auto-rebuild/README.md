@@ -1,10 +1,10 @@
 # auto-rebuild
 
-Keeps Tally installed and signed, so it never dies on you mid-week.
+Keeps TS installed and signed, so it never dies on you mid-week.
 
 ## Why this exists
 
-Tally is signed with a free Personal Team. Those profiles last **seven
+TS is signed with a free Personal Team. Those profiles last **seven
 days**, and when one lapses iOS kills the app with SIGKILL before a single
 line of our code runs — no crash screen, no warning, just a black screen on
 open. There is no way to handle that from inside the app, which is why the

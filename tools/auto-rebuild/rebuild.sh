@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Re-signs Tally before its free Personal Team profile runs out.
+# Re-signs TS before its free Personal Team profile runs out.
 #
 # A free profile lasts seven days and the app is SIGKILLed the moment it
 # lapses — no warning from inside, because nothing of ours gets to run. This
@@ -25,8 +25,8 @@ DERIVED="$STATE/DerivedData"
 CHECKOUT="$STATE/checkout"
 
 BUNDLE_ID="steps.anynameyoulike"
-SCHEME="anynameyoulike"
-PROJECT="anynameyoulike.xcodeproj"
+SCHEME="TS"
+PROJECT="TS.xcodeproj"
 BRANCH="main"
 
 # Only act inside the last three days of the profile's life. Widened from
@@ -171,7 +171,7 @@ print(int(found.replace(tzinfo=datetime.timezone.utc).timestamp()))
 PY
 }
 
-# Whether a profile belongs to Tally. Matches the UITests bundle too, which
+# Whether a profile belongs to TS. Matches the UITests bundle too, which
 # shares the prefix and would otherwise be left stale.
 is_tally_profile() {
     /usr/bin/python3 -I - "$1" "$BUNDLE_ID" <<'PY'
@@ -236,7 +236,7 @@ push_once() {           # push_once <deadline> <title> <body>
 known_version() {
     local found
     found=$(/usr/bin/grep -oE 'currentVersion *= *[0-9]+' \
-                "$REPO/anynameyoulike/Store.swift" 2>/dev/null \
+                "$REPO/TS/Store.swift" 2>/dev/null \
             | /usr/bin/grep -oE '[0-9]+$' | /usr/bin/head -1)
     echo "${found:-1}"
 }
@@ -291,7 +291,7 @@ back_up_data() {
 
     if ! version=$(validate_pull "$tmp/kalla.json" "$(known_version)"); then
         /bin/rm -rf "$tmp"
-        BACKUP_PROBLEM="the file pulled off the phone did not look like a Tally document"
+        BACKUP_PROBLEM="the file pulled off the phone did not look like a TS document"
         return 1
     fi
 
@@ -349,7 +349,7 @@ die() {         # die <short reason>
     log "FAILED: $1"
     local deadline="your next Xcode build"
     [ "$OLD_EXPIRY" -gt 0 ] && deadline=$(when_short "$OLD_EXPIRY")
-    push_once "$OLD_EXPIRY" "Tally couldn't rebuild itself" \
+    push_once "$OLD_EXPIRY" "TS couldn't rebuild itself" \
         "$1. Rebuild from Xcode before $deadline."
     cleanup
     exit 1
@@ -505,7 +505,7 @@ if [ "$DEVICE_AWAY" -eq 1 ]; then
     # Worth saying out loud only near the end. Three days out there is
     # nothing you could usefully do about it yet.
     if [ "$OLD_EXPIRY" -gt 0 ] && [ "$LEFT" -le "$URGENT_WITHIN" ]; then
-        push_once "$OLD_EXPIRY" "Tally couldn't rebuild itself" \
+        push_once "$OLD_EXPIRY" "TS couldn't rebuild itself" \
             "Your phone has not been reachable. Get it onto the same network as the Mac, or rebuild from Xcode, before $(when_short "$OLD_EXPIRY")."
     fi
 
@@ -531,10 +531,10 @@ elif ! back_up_data; then
     # failed copy must not stop it — but it is still worth being told.
     age=$(newest_backup_age)
     if [ "$age" -ge 9999 ]; then
-        backup_warn_once "Tally couldn't back up" \
+        backup_warn_once "TS couldn't back up" \
             "$BACKUP_PROBLEM. There is no saved backup at all yet."
     elif [ "$age" -ge "$BACKUP_STALE_DAYS" ]; then
-        backup_warn_once "Tally couldn't back up" \
+        backup_warn_once "TS couldn't back up" \
             "$BACKUP_PROBLEM. Last good backup was $age day(s) ago."
     else
         # "Last good backup was 0 day(s) ago" was the old message here, which
@@ -637,7 +637,7 @@ echo "$NEW_EXPIRY" > "$STATE/last-expiry"
 disarm_retry
 /bin/rm -f "$NOTIFIED_FILE"
 log "SUCCEEDED: now good until $(when "$NEW_EXPIRY")"
-push "Tally rebuilt" "Good until $(when "$NEW_EXPIRY")."
+push "TS rebuilt" "Good until $(when "$NEW_EXPIRY")."
 
 cleanup
 exit 0
