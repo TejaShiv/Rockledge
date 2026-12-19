@@ -21,7 +21,7 @@ nonisolated struct TransitStop: Codable, Equatable, Identifiable {
 
     var isPaired: Bool { pairedWith != nil }
 
-    /// The home stop, already paired with the far side of Malcolm X Blvd,
+    /// The default stop, already paired with the far side of the street,
     /// since location being off must not cost you a direction. The point is
     /// midway between the two.
     static let fallback = TransitStop(

@@ -179,31 +179,31 @@ struct TrashRotaTests {
 
     // MARK: The reported case
 
-    /// Dheeraj two weeks ago, Agilan last week, me this week. Set through the
-    /// pickers, the cycle should carry on to Dheeraj next.
-    @Test func theStatedHistoryCyclesOnToDheeraj() {
-        var r = rota(["Dheeraj", "Agilan", "Me"])
+    /// Alex two weeks ago, Sam last week, me this week. Set through the
+    /// pickers, the cycle should carry on to Alex next.
+    @Test func theStatedHistoryCyclesOnToAlex() {
+        var r = rota(["Alex", "Sam", "Me"])
 
         r.setPerson("Me", weeksAhead: 0)
-        r.setPerson("Agilan", weeksAhead: -1)
+        r.setPerson("Sam", weeksAhead: -1)
 
-        #expect(r.lastWeek == "Agilan")
+        #expect(r.lastWeek == "Sam")
         #expect(r.thisWeek == "Me")
-        #expect(r.nextWeek == "Dheeraj")
-        #expect(r.person(weeksAhead: -2) == "Dheeraj")
-        #expect(r.person(weeksAhead: 2) == "Agilan")
+        #expect(r.nextWeek == "Alex")
+        #expect(r.person(weeksAhead: -2) == "Alex")
+        #expect(r.person(weeksAhead: 2) == "Sam")
     }
 
     /// And setting next week explicitly is honoured without this week moving.
     @Test func nextWeekCanBeSetOutrightWithoutMovingThisWeek() {
-        var r = rota(["Dheeraj", "Agilan", "Me"])
+        var r = rota(["Alex", "Sam", "Me"])
         r.setPerson("Me", weeksAhead: 0)
 
-        r.setPerson("Agilan", weeksAhead: 1)
+        r.setPerson("Sam", weeksAhead: 1)
 
         #expect(r.thisWeek == "Me")
-        #expect(r.nextWeek == "Agilan")
-        #expect(r.person(weeksAhead: 2) == "Dheeraj")
+        #expect(r.nextWeek == "Sam")
+        #expect(r.person(weeksAhead: 2) == "Alex")
     }
 
     // MARK: Persistence
@@ -244,7 +244,7 @@ struct TrashRotaTests {
     }
 
     @Test func survivesARoundTrip() throws {
-        var r = rota(["Dheeraj", "Agilan", "Me"])
+        var r = rota(["Alex", "Sam", "Me"])
         r.setPerson("Me", weeksAhead: 0)
         r.me = r.people.firstIndex(of: "Me")!
 
@@ -256,7 +256,7 @@ struct TrashRotaTests {
         let back = try decoder.decode(TrashRota.self, from: encoder.encode(r))
 
         #expect(back.thisWeek == "Me")
-        #expect(back.nextWeek == "Dheeraj")
+        #expect(back.nextWeek == "Alex")
         #expect(back.people[back.me] == "Me")
     }
 
@@ -297,7 +297,7 @@ struct TrashRotaTests {
     /// The complaint: on Sunday evening the card named the week that was
     /// ending, while the bins going out that night were the next person's.
     @Test func theCardNamesWhoseBinsAreNext() {
-        var r = rota(["Dheeraj", "Agilan", "Me"])
+        var r = rota(["Alex", "Sam", "Me"])
         r.setPerson("Me", weeksAhead: 0)
 
         // Midweek it is still this week's person.
@@ -305,14 +305,14 @@ struct TrashRotaTests {
         #expect(r.activeWeekLabel(at: day(3)) == "this week")
 
         // From Friday it is whoever has the Monday coming.
-        #expect(r.activePerson(at: day(6)) == "Dheeraj")
-        #expect(r.activePerson(at: day(1)) == "Dheeraj")      // Sunday
+        #expect(r.activePerson(at: day(6)) == "Alex")
+        #expect(r.activePerson(at: day(1)) == "Alex")      // Sunday
         #expect(r.activeWeekLabel(at: day(1)) == "next week")
     }
 
     /// The roll must not reorder anything: it only changes which week is read.
     @Test func rollingForwardDoesNotChangeTheRotation() {
-        var r = rota(["Dheeraj", "Agilan", "Me"])
+        var r = rota(["Alex", "Sam", "Me"])
         r.setPerson("Me", weeksAhead: 0)
         let order = cycle(r)
 
@@ -320,7 +320,7 @@ struct TrashRotaTests {
 
         #expect(cycle(r) == order)
         #expect(r.thisWeek == "Me")          // the pickers still read the calendar
-        #expect(r.nextWeek == "Dheeraj")
+        #expect(r.nextWeek == "Alex")
     }
 
     @Test func theLabelSaysWhichWeekSoARollIsNotASkip() {
@@ -335,11 +335,11 @@ struct TrashRotaTests {
     // MARK: What Siri says
 
     @Test func speaksTheWeekTheCardIsShowing() {
-        var r = rota(["Dheeraj", "Agilan", "Me"])
-        r.setPerson("Agilan", weeksAhead: 0)
+        var r = rota(["Alex", "Sam", "Me"])
+        r.setPerson("Sam", weeksAhead: 0)
         r.me = r.people.firstIndex(of: "Me")!
 
-        #expect(r.spokenTurn(at: day(3)) == "This week is Agilan's.")
+        #expect(r.spokenTurn(at: day(3)) == "This week is Sam's.")
         #expect(r.spokenTurn(at: day(1)).hasPrefix("Next week is"))
         // Whatever it says, it names the person the card names.
         #expect(r.spokenTurn(at: day(1)).contains(r.activePerson(at: day(1))))

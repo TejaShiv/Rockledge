@@ -26,7 +26,7 @@ struct BackupTests {
           "useLog": [],
           "trashRota": {
             "anchorIndex": 0, "anchorMonday": "2026-09-28T04:00:00Z",
-            "me": 2, "people": ["Dheeraj", "Agilan", "Me"]
+            "me": 2, "people": ["Alex", "Sam", "Me"]
           },
           "stepLedger": [],
           "transit": {}, "transitHome": {}
@@ -41,7 +41,7 @@ struct BackupTests {
 
         #expect(document.groceryItems.count == 1)
         #expect(document.groceryItems.first?.name == "Eggs")
-        #expect(document.trashRota.people == ["Dheeraj", "Agilan", "Me"])
+        #expect(document.trashRota.people == ["Alex", "Sam", "Me"])
         #expect(document.trashRota.me == 2)
     }
 
@@ -305,7 +305,7 @@ struct BackupTests {
         #expect(Backup.Summary(withItems).isWorthKeeping)
 
         var withPeople = Store.Document()
-        withPeople.trashRota.people = ["Me", "Agilan"]
+        withPeople.trashRota.people = ["Me", "Sam"]
         #expect(Backup.Summary(withPeople).isWorthKeeping)
 
         // One person is the default rota, which is not worth a prompt.
