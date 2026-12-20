@@ -308,16 +308,66 @@ nonisolated enum CanvasBackground {
         try? BGTaskScheduler.shared.submit(request)
     }
 
+    /// Decides which of the two racing paths gets to report completion.
+    ///
+    /// iOS terminates the app when an expired task never reports, and treats a
+    /// second report as a programmer error, so completion has to happen
+    /// exactly once. The expiration handler and the refresh itself can reach
+    /// that point together, so the flag is taken under a lock and only the
+    /// winner calls through.
+    private final class Completion: @unchecked Sendable {
+        private let lock = NSLock()
+        private var reported = false
+        private var work: Task<Void, Never>?
+
+        func attach(_ task: Task<Void, Never>) {
+            lock.lock()
+            defer { lock.unlock() }
+            work = task
+        }
+
+        func cancelWork() {
+            lock.lock()
+            let running = work
+            lock.unlock()
+            running?.cancel()
+        }
+
+        /// True for the first caller only.
+        func claim() -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            if reported { return false }
+            reported = true
+            return true
+        }
+    }
+
     private static func handle(_ task: BGTask) {
         // Queued again first: if the work below is cut short, there is still
         // a next attempt booked.
         schedule()
 
-        let work = Task { @MainActor in
-            await Shared.canvas.refresh()
-            task.setTaskCompleted(success: Shared.canvas.failure == nil)
+        let completion = Completion()
+
+        // Assigned before the work is created, so there is no window where an
+        // expiry arrives and finds no handler at all. It also reports, which
+        // the old handler did not: cancelling the work stopped it before it
+        // could reach setTaskCompleted, so iOS was never told the task ended
+        // and docked the app's future background time for it.
+        task.expirationHandler = {
+            completion.cancelWork()
+            if completion.claim() {
+                task.setTaskCompleted(success: false)
+            }
         }
 
-        task.expirationHandler = { work.cancel() }
+        completion.attach(Task { @MainActor in
+            await Shared.canvas.refresh()
+            let succeeded = Shared.canvas.failure == nil
+            if completion.claim() {
+                task.setTaskCompleted(success: succeeded)
+            }
+        })
     }
 }
