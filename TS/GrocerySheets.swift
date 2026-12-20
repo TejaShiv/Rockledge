@@ -99,6 +99,8 @@ private struct OrderRow: View {
                 }
             } label: {
                 Image(systemName: item.lastOrdered == nil ? "cart.badge.plus" : "checkmark")
+                    .accessibilityLabel(item.lastOrdered == nil
+                                        ? "Mark as ordered" : "Mark as restocked")
                     .font(.system(size: 12, weight: .black))
                     .frame(width: 38, height: 38)
                     .background(

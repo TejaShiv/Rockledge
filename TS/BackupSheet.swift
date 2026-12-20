@@ -317,7 +317,7 @@ struct BackupSheet: View {
                     load(url)
                 } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: "clock.arrow.circlepath")
+                        Image(systemName: "clock.arrow.circlepath").accessibilityHidden(true)
                             .font(.system(size: 12, weight: .black))
                             .foregroundStyle(Palette.bone.opacity(0.3))
 
@@ -358,7 +358,7 @@ struct BackupSheet: View {
 
     private func actionLabel(_ title: String, icon: String, filled: Bool) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: icon)
+            Image(systemName: icon).accessibilityHidden(true)
                 .font(.system(size: 13, weight: .black))
             Text(title)
                 .font(.system(size: 13, weight: .black))

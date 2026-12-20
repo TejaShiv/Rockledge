@@ -23,7 +23,7 @@ struct HealthCard<Content: View>: View {
 
             VStack {
                 HStack {
-                    Image(systemName: icon)
+                    Image(systemName: icon).accessibilityHidden(true)
                         .font(.system(size: 13, weight: .black))
                         .foregroundStyle(iconTint)
                     Spacer()

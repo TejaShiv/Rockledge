@@ -84,7 +84,7 @@ struct DriftSheet: View {
                     .strokeBorder(Palette.bone.opacity(0.08), lineWidth: 1)
             }
             .overlay(alignment: .topTrailing) {
-                DriftButton(icon: "arrow.up.left.and.arrow.down.right") {
+                DriftButton(icon: "arrow.up.left.and.arrow.down.right", label: "Expand the map") {
                     fullScreen = true
                 }
                 .padding(12)
@@ -164,7 +164,7 @@ struct DriftFullMap: View {
         VStack(spacing: 8) {
             HStack(spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
+                    Image(systemName: "magnifyingglass").accessibilityHidden(true)
                         .font(.system(size: 11, weight: .black))
                         .foregroundStyle(Palette.bone.opacity(0.4))
 
@@ -181,7 +181,7 @@ struct DriftFullMap: View {
                             query = ""
                             search.clear()
                         } label: {
-                            Image(systemName: "xmark.circle.fill")
+                            Image(systemName: "xmark.circle.fill").accessibilityLabel("Clear search")
                                 .font(.system(size: 13))
                                 .foregroundStyle(Palette.bone.opacity(0.35))
                         }
@@ -192,7 +192,7 @@ struct DriftFullMap: View {
                 .frame(height: 42)
                 .background(Palette.steel.opacity(0.95), in: Capsule())
 
-                DriftButton(icon: "arrow.down.right.and.arrow.up.left") {
+                DriftButton(icon: "arrow.down.right.and.arrow.up.left", label: "Shrink the map") {
                     dismiss()
                 }
             }
@@ -295,7 +295,7 @@ private struct DriftCanvas: View {
             // Fixed pin: the map moves under it, so whatever sits beneath the
             // point is what gets sent.
             VStack(spacing: 0) {
-                Image(systemName: "mappin")
+                Image(systemName: "mappin").accessibilityHidden(true)
                     .font(.system(size: 26, weight: .black))
                     .foregroundStyle(drift.active ? Palette.redHot : Palette.bone)
                     .shadow(color: .black.opacity(0.8), radius: 3, y: 1)
@@ -308,10 +308,11 @@ private struct DriftCanvas: View {
         }
         .overlay(alignment: .topLeading) {
             VStack(spacing: 8) {
-                DriftButton(icon: drift.satellite ? "globe.americas.fill" : "map.fill") {
+                DriftButton(icon: drift.satellite ? "globe.americas.fill" : "map.fill",
+                            label: drift.satellite ? "Switch to map view" : "Switch to satellite view") {
                     drift.satellite.toggle()
                 }
-                DriftButton(icon: "location.fill", busy: locating) {
+                DriftButton(icon: "location.fill", label: "Centre on my location", busy: locating) {
                     goToMyLocation()
                 }
             }
@@ -338,6 +339,7 @@ private struct DriftCanvas: View {
 
 private struct DriftButton: View {
     let icon: String
+    let label: String
     var busy: Bool = false
     let action: () -> Void
 
@@ -347,6 +349,7 @@ private struct DriftButton: View {
             action()
         } label: {
             Image(systemName: icon)
+                .accessibilityLabel(label)
                 .font(.system(size: 12, weight: .black))
                 .frame(width: 36, height: 36)
                 .foregroundStyle(Palette.bone.opacity(busy ? 0.3 : 0.75))
@@ -443,7 +446,7 @@ private struct DriftControls: View {
                         Task { await drift.star(target) }
                     }
                 } label: {
-                    Image(systemName: starred ? "star.fill" : "star")
+                    Image(systemName: starred ? "star.fill" : "star").accessibilityHidden(true)
                         .font(.system(size: 14, weight: .black))
                         .frame(width: 50, height: 50)
                         .foregroundStyle(starred ? Palette.redHot : Palette.bone.opacity(0.55))
@@ -527,7 +530,7 @@ private struct DriftPins: View {
                 draft = place.name
                 renaming = place
             } label: {
-                Image(systemName: "pencil")
+                Image(systemName: "pencil").accessibilityLabel("Rename this spot")
                     .font(.system(size: 11, weight: .black))
                     .frame(width: 32, height: 32)
                     .foregroundStyle(Palette.bone.opacity(0.5))
@@ -539,7 +542,7 @@ private struct DriftPins: View {
                 Shared.haptics.soft()
                 drift.remove(place)
             } label: {
-                Image(systemName: "trash")
+                Image(systemName: "trash").accessibilityLabel("Delete this spot")
                     .font(.system(size: 11, weight: .black))
                     .frame(width: 32, height: 32)
                     .foregroundStyle(Palette.red.opacity(0.85))

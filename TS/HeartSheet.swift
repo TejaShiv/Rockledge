@@ -81,7 +81,7 @@ struct SheetHeader: View {
             Button {
                 onClose()
             } label: {
-                Image(systemName: "xmark")
+                Image(systemName: "xmark").accessibilityLabel("Close")
                     .font(.footnote.weight(.black))
                     .frame(width: 34, height: 34)
                     .foregroundStyle(Palette.bone.opacity(0.6))
@@ -102,7 +102,7 @@ struct SheetHeader: View {
                 Button {
                     onRefresh()
                 } label: {
-                    Image(systemName: "arrow.clockwise")
+                    Image(systemName: "arrow.clockwise").accessibilityLabel("Refresh heart rate")
                         .font(.footnote.weight(.black))
                         .frame(width: 34, height: 34)
                         .foregroundStyle(Palette.bone.opacity(0.6))

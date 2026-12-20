@@ -186,7 +186,7 @@ private struct DoorHeader: View {
 
     var body: some View {
         HStack {
-            Image(systemName: icon)
+            Image(systemName: icon).accessibilityHidden(true)
                 .font(.system(size: 14, weight: .black))
                 .foregroundStyle(tint)
             Text(title)
@@ -194,7 +194,7 @@ private struct DoorHeader: View {
                 .tracking(2)
                 .foregroundStyle(Palette.bone.opacity(0.4))
             Spacer()
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.right").accessibilityHidden(true)
                 .font(.system(size: 12, weight: .black))
                 .foregroundStyle(Palette.bone.opacity(0.22))
         }
@@ -213,7 +213,7 @@ struct ScreenHeader: View {
             Button {
                 onBack()
             } label: {
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.left").accessibilityLabel("Back")
                     .font(.footnote.weight(.black))
                     .frame(width: 34, height: 34)
                     .foregroundStyle(Palette.bone.opacity(0.6))

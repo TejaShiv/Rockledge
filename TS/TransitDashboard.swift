@@ -124,6 +124,8 @@ struct TransitDashboard: View {
                 }
             } label: {
                 Image(systemName: transit.isOnHomeStop ? "star.fill" : "star")
+                    .accessibilityLabel(transit.isOnHomeStop
+                                        ? "On the default stop" : "Go to the default stop")
                     .font(.footnote.weight(.black))
                     .frame(width: 34, height: 34)
                     .foregroundStyle(
@@ -139,7 +141,7 @@ struct TransitDashboard: View {
                 haptics.soft()
                 Task { await transit.locate() }
             } label: {
-                Image(systemName: "arrow.clockwise")
+                Image(systemName: "arrow.clockwise").accessibilityLabel("Refresh arrivals")
                     .font(.footnote.weight(.black))
                     .frame(width: 34, height: 34)
                     .foregroundStyle(Palette.bone.opacity(transit.isLoading ? 0.25 : 0.6))
@@ -172,7 +174,7 @@ struct TransitDashboard: View {
         if let armed = arrival.watch {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: "bell.badge.fill")
+                    Image(systemName: "bell.badge.fill").accessibilityHidden(true)
                         .font(.system(size: 12, weight: .black))
                         .foregroundStyle(Palette.redHot)
 
@@ -236,6 +238,7 @@ struct TransitDashboard: View {
                         HStack(spacing: 5) {
                             Image(systemName: searching
                                   ? "xmark" : "magnifyingglass")
+                                    .accessibilityHidden(true)
                                 .font(.system(size: 9, weight: .black))
                             Text(searching ? "close" : "search any stop")
                                 .font(.system(size: 9, weight: .black))
@@ -310,7 +313,7 @@ struct TransitDashboard: View {
     private var searchField: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
+                Image(systemName: "magnifyingglass").accessibilityHidden(true)
                     .font(.system(size: 11, weight: .black))
                     .foregroundStyle(Palette.bone.opacity(0.3))
 
@@ -496,6 +499,7 @@ struct TransitDashboard: View {
                     HStack(spacing: 10) {
                         Image(systemName: stop.id == transit.stop?.id
                               ? "largecircle.fill.circle" : "circle")
+                            .accessibilityLabel(stop.id == transit.stop?.id ? "Selected" : "Not selected")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(
                                 stop.id == transit.stop?.id
@@ -631,6 +635,7 @@ struct TransitDashboard: View {
             Image(systemName: expanded
                   ? "arrow.down.right.and.arrow.up.left"
                   : "arrow.up.left.and.arrow.down.right")
+                .accessibilityLabel(expanded ? "Shrink the map" : "Expand the map")
                 .font(.system(size: 13, weight: .black))
                 .frame(width: 34, height: 34)
                 .foregroundStyle(Palette.bone.opacity(0.85))
@@ -771,7 +776,7 @@ struct TransitDashboard: View {
                     haptics.soft()
                     closePeek()
                 } label: {
-                    Image(systemName: "xmark")
+                    Image(systemName: "xmark").accessibilityLabel("Close")
                         .font(.system(size: 10, weight: .black))
                         .frame(width: 26, height: 26)
                         .foregroundStyle(Palette.bone.opacity(0.6))
@@ -798,7 +803,7 @@ struct TransitDashboard: View {
                         ForEach(groups, id: \.destination) { group in
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 6) {
-                                    Image(systemName: "arrow.right")
+                                    Image(systemName: "arrow.right").accessibilityHidden(true)
                                         .font(.system(size: 9, weight: .black))
                                         .foregroundStyle(Palette.redHot.opacity(0.6))
 
@@ -844,6 +849,7 @@ struct TransitDashboard: View {
 
     private func stopPin(selected: Bool, peeked: Bool) -> some View {
         Image(systemName: selected ? "largecircle.fill.circle" : "circle.fill")
+            .accessibilityLabel(selected ? "Selected" : "Not selected")
             .font(.system(size: selected ? 20 : 11, weight: .black))
             .foregroundStyle(selected ? Palette.redHot : Palette.bone.opacity(0.75))
             .shadow(color: .black.opacity(0.6), radius: 2)
@@ -945,7 +951,7 @@ struct TransitDashboard: View {
 
     private func notice(_ text: String, icon: String) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: icon)
+            Image(systemName: icon).accessibilityHidden(true)
                 .font(.system(size: 9, weight: .black))
             Text(text)
                 .font(.system(size: 10, weight: .black))
@@ -1011,7 +1017,7 @@ struct TransitDashboard: View {
                 .foregroundStyle(Palette.bone.opacity(0.3))
 
             HStack(spacing: 10) {
-                Image(systemName: "mappin.slash")
+                Image(systemName: "mappin.slash").accessibilityHidden(true)
                     .font(.system(size: 18, weight: .black))
                     .foregroundStyle(Palette.redHot.opacity(0.75))
                 Text("you are out of the MBTA")
@@ -1121,7 +1127,7 @@ struct TransitDashboard: View {
             ForEach(transit.byDestination, id: \.destination) { group in
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 6) {
-                        Image(systemName: "arrow.right")
+                        Image(systemName: "arrow.right").accessibilityHidden(true)
                             .font(.system(size: 9, weight: .black))
                             .foregroundStyle(Palette.redHot.opacity(0.6))
 

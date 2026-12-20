@@ -85,21 +85,21 @@ struct ItemRow: View {
 
                 if item.measure == .count {
                     HStack(spacing: 8) {
-                        key("arrow.uturn.backward") {
+                        key("arrow.uturn.backward", "Undo one") {
                             haptics.soft()
                             pantry.logUse(item, amount: -1)
                         }
-                        key("minus") {
+                        key("minus", "Use one") {
                             haptics.strike()
                             pantry.logUse(item, amount: 1)
                         }
                         // The tap is still there for one or two; this is for
                         // when it was eleven.
-                        key("keyboard") {
+                        key("keyboard", "Type an amount") {
                             haptics.soft()
                             onTypeAmount()
                         }
-                        key("slider.horizontal.3") {
+                        key("slider.horizontal.3", "Edit this item") {
                             haptics.soft()
                             onEdit()
                         }
@@ -123,7 +123,7 @@ struct ItemRow: View {
                         }
                         .buttonStyle(.plain)
 
-                        key("slider.horizontal.3") {
+                        key("slider.horizontal.3", "Edit this item") {
                             haptics.soft()
                             onEdit()
                         }
@@ -147,7 +147,7 @@ struct ItemRow: View {
                         }
                         .buttonStyle(.plain)
 
-                        key("slider.horizontal.3") {
+                        key("slider.horizontal.3", "Edit this item") {
                             haptics.soft()
                             onEdit()
                         }
@@ -194,9 +194,11 @@ struct ItemRow: View {
         .glassBackdrop(cornerRadius: 28, tint: Palette.bone.opacity(0.06))
     }
 
-    private func key(_ symbol: String, action: @escaping () -> Void) -> some View {
+    private func key(_ symbol: String, _ label: String,
+                     action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
+                .accessibilityLabel(label)
                 .font(.system(size: 13, weight: .black))
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(Palette.steel))

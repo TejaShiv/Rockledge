@@ -121,6 +121,7 @@ struct ItemEditor: View {
                     HStack(spacing: 10) {
                         Image(systemName: measure == option
                               ? "largecircle.fill.circle" : "circle")
+                        .accessibilityLabel(measure == option ? "Selected" : "Not selected")
                             .font(.system(size: 15, weight: .bold))
                             .foregroundStyle(
                                 measure == option

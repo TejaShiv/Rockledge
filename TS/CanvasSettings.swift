@@ -58,7 +58,7 @@ struct CanvasSettings: View {
 
     private var status: some View {
         HStack(spacing: 10) {
-            Image(systemName: fingerprint == nil ? "key.slash" : "key.fill")
+            Image(systemName: fingerprint == nil ? "key.slash" : "key.fill").accessibilityHidden(true)
                 .font(.system(size: 13, weight: .black))
                 .foregroundStyle(fingerprint == nil
                                  ? Palette.bone.opacity(0.3) : CanvasPalette.cloud)

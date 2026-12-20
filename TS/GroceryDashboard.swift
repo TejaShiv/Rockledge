@@ -154,7 +154,7 @@ struct GroceryDashboard: View {
             showOrder = true
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "cart.fill")
+                Image(systemName: "cart.fill").accessibilityHidden(true)
                     .font(.system(size: 13, weight: .black))
                 Text("ORDERING GROCERIES")
                     .font(.system(size: 13, weight: .black))
@@ -194,7 +194,7 @@ struct GroceryDashboard: View {
             creating = true
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: "plus")
+                Image(systemName: "plus").accessibilityHidden(true)
                     .font(.system(size: 11, weight: .black))
                 Text("add an item")
                     .font(.system(size: 12, weight: .black))

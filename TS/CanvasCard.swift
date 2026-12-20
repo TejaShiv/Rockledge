@@ -78,7 +78,7 @@ struct CanvasDoorCard: View {
 
     private var header: some View {
         HStack {
-            Image(systemName: "graduationcap.fill")
+            Image(systemName: "graduationcap.fill").accessibilityHidden(true)
                 .font(.system(size: 14, weight: .black))
                 .foregroundStyle(subject?.tint ?? Palette.bone.opacity(0.45))
             Text("canvas")
@@ -86,7 +86,7 @@ struct CanvasDoorCard: View {
                 .tracking(2)
                 .foregroundStyle(Palette.bone.opacity(0.4))
             Spacer()
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.right").accessibilityHidden(true)
                 .font(.system(size: 12, weight: .black))
                 .foregroundStyle(Palette.bone.opacity(0.22))
         }

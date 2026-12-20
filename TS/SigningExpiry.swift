@@ -282,7 +282,7 @@ struct SigningStrip: View {
         let urgency = Signing.urgency(remaining: remaining)
 
         return HStack(spacing: 10) {
-            Image(systemName: urgency.symbol)
+            Image(systemName: urgency.symbol).accessibilityHidden(true)
                 .font(.system(size: 13, weight: .black))
                 .foregroundStyle(urgency.tint)
 

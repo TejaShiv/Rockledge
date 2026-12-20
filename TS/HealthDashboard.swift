@@ -348,7 +348,7 @@ struct HealthDashboard: View {
             Button {
                 cancelEdit()
             } label: {
-                Image(systemName: "xmark")
+                Image(systemName: "xmark").accessibilityLabel("Cancel")
                     .font(.headline.weight(.black))
                     .frame(width: 54, height: 54)
                     .background(Polygon(sides: 6, turn: 30).fill(Palette.steel))
@@ -363,7 +363,7 @@ struct HealthDashboard: View {
             Button {
                 Task { await commitEdit() }
             } label: {
-                Image(systemName: "checkmark")
+                Image(systemName: "checkmark").accessibilityLabel("Save")
                     .font(.headline.weight(.black))
                     .frame(width: 54, height: 54)
                     .background(Polygon(sides: 6, turn: 30).fill(Palette.red))

@@ -327,7 +327,7 @@ struct TrashBar: View {
             onTap()
         } label: {
             HStack(spacing: 9) {
-                Image(systemName: "trash.fill")
+                Image(systemName: "trash.fill").accessibilityHidden(true)
                     .font(.system(size: 11, weight: .black))
                     .foregroundStyle(
                         rota.isMyActiveWeek()
@@ -348,7 +348,7 @@ struct TrashBar: View {
                     .tracking(1.2)
                     .foregroundStyle(Palette.bone.opacity(0.28))
 
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.right").accessibilityHidden(true)
                     .font(.system(size: 9, weight: .black))
                     .foregroundStyle(Palette.bone.opacity(0.2))
             }
@@ -491,6 +491,7 @@ struct TrashSheet: View {
                     } label: {
                         Image(systemName: name == rota.thisWeek
                               ? "largecircle.fill.circle" : "circle")
+                            .accessibilityLabel(name == rota.thisWeek ? "Selected" : "Not selected")
                             .font(.system(size: 15, weight: .bold))
                             .foregroundStyle(
                                 name == rota.thisWeek
@@ -534,7 +535,7 @@ struct TrashSheet: View {
                             haptics.soft()
                             remove(at: index)
                         } label: {
-                            Image(systemName: "xmark")
+                            Image(systemName: "xmark").accessibilityLabel("Remove this person")
                                 .font(.system(size: 10, weight: .black))
                                 .foregroundStyle(Palette.bone.opacity(0.25))
                         }
@@ -556,7 +557,7 @@ struct TrashSheet: View {
                 Button {
                     add()
                 } label: {
-                    Image(systemName: "plus")
+                    Image(systemName: "plus").accessibilityLabel("Add a person")
                         .font(.system(size: 12, weight: .black))
                         .frame(width: 32, height: 32)
                         .background(Circle().fill(Palette.red))
@@ -641,7 +642,7 @@ struct PersonMenu: View {
                     .foregroundStyle(Palette.bone.opacity(0.9))
                     .lineLimit(1)
 
-                Image(systemName: "chevron.down")
+                Image(systemName: "chevron.down").accessibilityHidden(true)
                     .font(.system(size: 8, weight: .black))
                     .foregroundStyle(Palette.bone.opacity(0.35))
             }

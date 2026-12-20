@@ -118,7 +118,7 @@ struct ContentView: View {
                                 haptics.soft()
                                 showBackup = true
                             } label: {
-                                Image(systemName: "square.and.arrow.up")
+                                Image(systemName: "square.and.arrow.up").accessibilityLabel("Backup and export")
                                     .font(.system(size: 12, weight: .black))
                                     .frame(width: 30, height: 30)
                                     .foregroundStyle(Palette.bone.opacity(0.3))

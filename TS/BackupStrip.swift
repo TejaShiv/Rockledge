@@ -28,7 +28,7 @@ struct BackupStrip: View {
         if isOverdue {
             Button(action: onExport) {
                 HStack(spacing: 8) {
-                    Image(systemName: "arrow.up.document")
+                    Image(systemName: "arrow.up.document").accessibilityHidden(true)
                         .font(.system(size: 10, weight: .black))
 
                     Text(wording)

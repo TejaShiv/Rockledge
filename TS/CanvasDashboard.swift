@@ -72,7 +72,7 @@ struct CanvasDashboard: View {
         Button {
             showSettings = true
         } label: {
-            Image(systemName: "key.fill")
+            Image(systemName: "key.fill").accessibilityLabel("Canvas settings")
                 .font(.footnote.weight(.black))
                 .frame(width: 34, height: 34)
                 .foregroundStyle(Palette.bone.opacity(0.6))
@@ -198,7 +198,7 @@ struct CanvasDashboard: View {
 
     private var empty: some View {
         VStack(spacing: 10) {
-            Image(systemName: canvas.isConnected ? "graduationcap" : "key")
+            Image(systemName: canvas.isConnected ? "graduationcap" : "key").accessibilityHidden(true)
                 .font(.system(size: 26, weight: .light))
                 .foregroundStyle(Palette.bone.opacity(0.25))
 
@@ -224,6 +224,7 @@ struct CanvasDashboard: View {
         HStack(spacing: 10) {
             Image(systemName: failure.needsNewToken
                   ? "exclamationmark.triangle.fill" : "wifi.slash")
+                    .accessibilityHidden(true)
                 .font(.system(size: 12, weight: .black))
 
             Text(failure.message)
