@@ -55,16 +55,16 @@ struct CanvasDoorCard: View {
 
             if let problem {
                 Text(problem)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(Palette.bone.opacity(0.35))
+                    .font(.system(.footnote, weight: .bold))
+                    .foregroundStyle(Palette.bone.opacity(0.52))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             } else if let next, let subject {
                 assignment(next, in: subject)
             } else {
                 Text("Nothing due")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(Palette.bone.opacity(0.35))
+                    .font(.system(.footnote, weight: .bold))
+                    .foregroundStyle(Palette.bone.opacity(0.52))
                 Spacer(minLength: 0)
             }
         }
@@ -79,16 +79,16 @@ struct CanvasDoorCard: View {
     private var header: some View {
         HStack {
             Image(systemName: "graduationcap.fill").accessibilityHidden(true)
-                .font(.system(size: 14, weight: .black))
-                .foregroundStyle(subject?.tint ?? Palette.bone.opacity(0.45))
+                .font(.system(.subheadline, weight: .black))
+                .foregroundStyle(subject?.tint ?? Palette.bone.opacity(0.52))
             Text("canvas")
-                .font(.system(size: 11, weight: .black))
+                .font(.system(.caption2, weight: .black))
                 .tracking(2)
-                .foregroundStyle(Palette.bone.opacity(0.4))
+                .foregroundStyle(Palette.bone.opacity(0.52))
             Spacer()
             Image(systemName: "chevron.right").accessibilityHidden(true)
-                .font(.system(size: 12, weight: .black))
-                .foregroundStyle(Palette.bone.opacity(0.22))
+                .font(.system(.caption, weight: .black))
+                .foregroundStyle(Palette.bone.opacity(0.4))
         }
     }
 
@@ -101,14 +101,14 @@ struct CanvasDoorCard: View {
                     .frame(width: 7, height: 7)
 
                 Text(subject.title.lowercased())
-                    .font(.system(size: 9, weight: .black))
+                    .font(.system(.caption2, weight: .black))
                     .tracking(1.4)
                     .lineLimit(1)
                     .foregroundStyle(subject.tint.opacity(0.85))
             }
 
             Text(item.name)
-                .font(.system(size: 17, weight: .heavy))
+                .font(.system(.headline, weight: .heavy))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(Palette.bone)
@@ -118,7 +118,7 @@ struct CanvasDoorCard: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(CanvasDue.phrase(for: item.dueAt))
-                    .font(.system(size: 13, weight: .black))
+                    .font(.system(.footnote, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .foregroundStyle(subject.tint)
@@ -127,9 +127,9 @@ struct CanvasDoorCard: View {
 
                 if dueThisWeek > 1 {
                     Text("\(dueThisWeek) this week")
-                        .font(.system(size: 9, weight: .black))
+                        .font(.system(.caption2, weight: .black))
                         .tracking(1.2)
-                        .foregroundStyle(Palette.bone.opacity(0.3))
+                        .foregroundStyle(Palette.bone.opacity(0.52))
                 }
             }
         }

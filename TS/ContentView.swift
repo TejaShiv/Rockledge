@@ -119,9 +119,9 @@ struct ContentView: View {
                                 showBackup = true
                             } label: {
                                 Image(systemName: "square.and.arrow.up").accessibilityLabel("Backup and export")
-                                    .font(.system(size: 12, weight: .black))
+                                    .font(.system(.caption, weight: .black))
                                     .frame(width: 30, height: 30)
-                                    .foregroundStyle(Palette.bone.opacity(0.3))
+                                    .foregroundStyle(Palette.bone.opacity(0.4))
                                     .background(Circle().fill(Palette.steel.opacity(0.7)))
                             }
                             .buttonStyle(.plain)

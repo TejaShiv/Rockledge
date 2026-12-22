@@ -9,6 +9,11 @@ struct DoorCard: View {
     let caption: String
     var tint: Color = Palette.bone.opacity(0.45)
 
+    /// The headline number keeps its 44pt at the default text size and grows
+    /// from there. A text style would have scaled, but none of them is 44, and
+    /// this number is the whole point of the card.
+    @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 44
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             DoorHeader(icon: icon, title: title, tint: tint)
@@ -16,7 +21,7 @@ struct DoorCard: View {
             Spacer()
 
             Text(value)
-                .font(.system(size: 44, weight: .heavy).width(.expanded).monospacedDigit())
+                .font(.system(size: valueSize, weight: .heavy).width(.expanded).monospacedDigit())
                 .minimumScaleFactor(0.35)
                 .lineLimit(1)
                 .foregroundStyle(Palette.bone)
@@ -24,9 +29,9 @@ struct DoorCard: View {
                 .shadow(color: Color.black.opacity(0.8), radius: 2, y: 2)
 
             Text(caption)
-                .font(.system(size: 9, weight: .black))
+                .font(.system(.caption2, weight: .black))
                 .tracking(1.4)
-                .foregroundStyle(Palette.bone.opacity(0.3))
+                .foregroundStyle(Palette.bone.opacity(0.52))
                 .padding(.top, 2)
         }
         .padding(.horizontal, 20)
@@ -65,8 +70,8 @@ struct GroceryDoorCard: View {
 
             if lines.isEmpty {
                 Text(emptyMessage)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(Palette.bone.opacity(0.35))
+                    .font(.system(.footnote, weight: .bold))
+                    .foregroundStyle(Palette.bone.opacity(0.52))
                 Spacer(minLength: 0)
             } else {
                 VStack(spacing: 9) {
@@ -77,14 +82,14 @@ struct GroceryDoorCard: View {
                                 .frame(width: 7, height: 7)
 
                             Text(line.name)
-                                .font(.system(size: 15, weight: .bold))
+                                .font(.system(.subheadline, weight: .bold))
                                 .lineLimit(1)
                                 .foregroundStyle(Palette.bone.opacity(0.85))
 
                             Spacer(minLength: 8)
 
                             Text(line.days)
-                                .font(.system(size: 13, weight: .black).monospacedDigit())
+                                .font(.system(.footnote, weight: .black).monospacedDigit())
                                 .foregroundStyle(line.urgency)
                         }
                     }
@@ -129,8 +134,8 @@ struct TransitDoorCard: View {
 
             if lines.isEmpty {
                 Text(emptyMessage)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(Palette.bone.opacity(0.35))
+                    .font(.system(.footnote, weight: .bold))
+                    .foregroundStyle(Palette.bone.opacity(0.52))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             } else {
@@ -138,7 +143,7 @@ struct TransitDoorCard: View {
                     ForEach(lines) { line in
                         HStack(spacing: 11) {
                             Text(line.route)
-                                .font(.system(size: 12, weight: .black).monospacedDigit())
+                                .font(.system(.caption, weight: .black).monospacedDigit())
                                 .foregroundStyle(Palette.bone.opacity(0.9))
                                 .frame(minWidth: 26)
                                 .padding(.horizontal, 6)
@@ -146,14 +151,14 @@ struct TransitDoorCard: View {
                                 .background(Capsule().fill(Palette.red.opacity(0.8)))
 
                             Text(line.destination)
-                                .font(.system(size: 15, weight: .bold))
+                                .font(.system(.subheadline, weight: .bold))
                                 .lineLimit(1)
                                 .foregroundStyle(Palette.bone.opacity(0.85))
 
                             Spacer(minLength: 8)
 
                             Text(line.minutes)
-                                .font(.system(size: 13, weight: .black).monospacedDigit())
+                                .font(.system(.footnote, weight: .black).monospacedDigit())
                                 .foregroundStyle(Palette.bone.opacity(0.85))
                         }
                     }
@@ -162,9 +167,9 @@ struct TransitDoorCard: View {
 
             if let staleNote {
                 Text(staleNote)
-                    .font(.system(size: 9, weight: .black))
+                    .font(.system(.caption2, weight: .black))
                     .tracking(1.2)
-                    .foregroundStyle(Palette.redHot.opacity(0.6))
+                    .foregroundStyle(Palette.redHot.opacity(0.9))
                     .padding(.top, 8)
             }
         }
@@ -187,16 +192,16 @@ private struct DoorHeader: View {
     var body: some View {
         HStack {
             Image(systemName: icon).accessibilityHidden(true)
-                .font(.system(size: 14, weight: .black))
+                .font(.system(.subheadline, weight: .black))
                 .foregroundStyle(tint)
             Text(title)
-                .font(.system(size: 11, weight: .black))
+                .font(.system(.caption2, weight: .black))
                 .tracking(2)
-                .foregroundStyle(Palette.bone.opacity(0.4))
+                .foregroundStyle(Palette.bone.opacity(0.52))
             Spacer()
             Image(systemName: "chevron.right").accessibilityHidden(true)
-                .font(.system(size: 12, weight: .black))
-                .foregroundStyle(Palette.bone.opacity(0.22))
+                .font(.system(.caption, weight: .black))
+                .foregroundStyle(Palette.bone.opacity(0.4))
         }
     }
 }
@@ -226,7 +231,7 @@ struct ScreenHeader: View {
             Text(title)
                 .font(.caption.weight(.black))
                 .tracking(2)
-                .foregroundStyle(Palette.bone.opacity(0.5))
+                .foregroundStyle(Palette.bone.opacity(0.52))
 
             Spacer()
 

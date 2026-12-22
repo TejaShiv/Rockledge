@@ -283,20 +283,20 @@ struct SigningStrip: View {
 
         return HStack(spacing: 10) {
             Image(systemName: urgency.symbol).accessibilityHidden(true)
-                .font(.system(size: 13, weight: .black))
+                .font(.system(.footnote, weight: .black))
                 .foregroundStyle(urgency.tint)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(Signing.headline(remaining: remaining))
-                    .font(.system(size: 11, weight: .black))
+                    .font(.system(.caption2, weight: .black))
                     .tracking(1.1)
                     .foregroundStyle(urgency.tint)
 
                 Text(Signing.detail(for: profile))
-                    .font(.system(size: 9, weight: .medium))
+                    .font(.system(.caption2, weight: .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                    .foregroundStyle(Palette.bone.opacity(0.35))
+                    .foregroundStyle(Palette.bone.opacity(0.52))
             }
 
             Spacer(minLength: 0)

@@ -29,10 +29,10 @@ struct BackupStrip: View {
             Button(action: onExport) {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.up.document").accessibilityHidden(true)
-                        .font(.system(size: 10, weight: .black))
+                        .font(.system(.caption2, weight: .black))
 
                     Text(wording)
-                        .font(.system(size: 10, weight: .black))
+                        .font(.system(.caption2, weight: .black))
                         .tracking(0.8)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -40,11 +40,11 @@ struct BackupStrip: View {
                     Spacer(minLength: 0)
 
                     Text("export")
-                        .font(.system(size: 9, weight: .black))
+                        .font(.system(.caption2, weight: .black))
                         .tracking(1.2)
                         .foregroundStyle(Palette.bone.opacity(0.55))
                 }
-                .foregroundStyle(Palette.bone.opacity(0.4))
+                .foregroundStyle(Palette.bone.opacity(0.52))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
                 .frame(maxWidth: .infinity, alignment: .leading)
