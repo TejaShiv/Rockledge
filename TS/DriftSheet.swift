@@ -487,13 +487,13 @@ private struct DriftPins: View {
             }
         }
         .background(Palette.steel.opacity(0.4), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .alert("rename", isPresented: Binding(
+        .alert("Rename", isPresented: Binding(
             get: { renaming != nil },
             set: { if !$0 { renaming = nil } }
         )) {
             TextField("name", text: $draft)
-            Button("cancel", role: .cancel) { renaming = nil }
-            Button("save") {
+            Button("Cancel", role: .cancel) { renaming = nil }
+            Button("Save") {
                 if let place = renaming { drift.rename(place, to: draft) }
                 renaming = nil
             }

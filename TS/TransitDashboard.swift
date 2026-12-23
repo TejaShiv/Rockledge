@@ -387,7 +387,7 @@ struct TransitDashboard: View {
                     }
                 }
             } else if finder.query.count >= 2, !finder.isLoading {
-                Text("nothing matching")
+                Text("no stops match \u{2014} try a shorter name")
                     .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(Palette.bone.opacity(0.3))
                     .padding(.vertical, 6)

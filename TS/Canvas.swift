@@ -334,7 +334,7 @@ nonisolated enum CanvasAPI {
             case .noToken: return "Connect Canvas to see assignments"
             case .unauthorised: return "Canvas token needs replacing"
             case .offline: return "No connection"
-            case .badResponse(let code): return "Canvas error \(code)"
+            case .badResponse: return "Canvas is having trouble. Try again later."
             case .unreadable(let why): return "Canvas replied oddly: \(why)"
             }
         }

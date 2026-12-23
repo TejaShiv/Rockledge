@@ -65,7 +65,7 @@ struct TopUpStepsIntent: AppIntent {
 
         guard let current = await writer.todayTotal() else {
             let line = "Could not read Health. Unlock the phone and try again."
-            if notify { await Notifier.send(title: "Top up failed", body: line) }
+            if notify { await Notifier.send(title: "Could not add those steps", body: line) }
             return .result(dialog: IntentDialog(stringLiteral: line))
         }
 
@@ -88,7 +88,7 @@ struct TopUpStepsIntent: AppIntent {
             if notify { await Notifier.send(title: "Steps topped up", body: line) }
             return .result(dialog: IntentDialog(stringLiteral: line))
         case .failure(let reason):
-            if notify { await Notifier.send(title: "Top up failed", body: reason) }
+            if notify { await Notifier.send(title: "Could not add those steps", body: reason) }
             return .result(dialog: IntentDialog(stringLiteral: reason))
         }
     }
@@ -273,7 +273,7 @@ struct StepWriter {
             return .failure("Health data is not available on this device.")
         }
         guard let stepType else {
-            return .failure("Could not find the step count type.")
+            return .failure("Health is not sharing step data. Check Settings \u{2192} Health.")
         }
         guard total > 0 else {
             return .failure("Nothing to add.")
@@ -324,7 +324,7 @@ struct StepWriter {
             if message.contains("protected") || message.contains("locked") {
                 return .failure("Phone was locked, so Health was sealed. Unlock and try again.")
             }
-            return .failure("The write did not complete. \(error.localizedDescription)")
+            return .failure("Could not save to Health. Try again.")
         }
     }
 
@@ -377,7 +377,7 @@ struct StepWriter {
             WriteLedger.save(batches)
             return .removed(total: amount, samples: deleted)
         } catch {
-            return .failure("The removal did not complete. \(error.localizedDescription)")
+            return .failure("Could not remove those steps. Try again.")
         }
     }
 
@@ -392,7 +392,7 @@ struct StepWriter {
             WriteLedger.clear()
             return count == 0 ? .nothingToUndo : .removed(total: 0, samples: count)
         } catch {
-            return .failure("The removal did not complete. \(error.localizedDescription)")
+            return .failure("Could not remove those steps. Try again.")
         }
     }
 

@@ -24,8 +24,8 @@ nonisolated enum StepNudge {
         }
 
         let content = UNMutableNotificationContent()
-        content.title = "steps"
-        content.body = "check if you hit 10k yet"
+        content.title = "Steps"
+        content.body = "See if you have hit 10k today."
         content.sound = .default
 
         var parts = DateComponents()

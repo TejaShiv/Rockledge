@@ -244,7 +244,7 @@ final class ArrivalAlert: NSObject, CLLocationManagerDelegate {
     private func postArmedNotice(_ armed: ArrivalWatch) async {
         let content = UNMutableNotificationContent()
         content.title = "Alert set for \(armed.name)"
-        content.body = "You will be woken about half a mile out. Swipe for Cancel."
+        content.body = "You will be woken about half a mile out. Swipe down to cancel."
         content.categoryIdentifier = Self.category
         content.interruptionLevel = .passive        // no sound, no buzz
 
