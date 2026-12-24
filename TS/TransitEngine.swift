@@ -24,6 +24,18 @@ final class LocationFinder: NSObject, CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
     }
 
+    /// The fix iOS is already holding, or nil. Never prompts and never asks
+    /// for a new one, so it is safe somewhere that must not interrupt — the
+    /// home screen may know where you are, but it may not ask.
+    var cachedCoordinate: CLLocationCoordinate2D? {
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways:
+            return manager.location?.coordinate
+        default:
+            return nil
+        }
+    }
+
     var isDenied: Bool {
         let status = manager.authorizationStatus
         return status == .denied || status == .restricted
@@ -140,6 +152,12 @@ final class Transit {
     private(set) var homeFetchedAt: Date?
     private(set) var homeIsStale = false
 
+    /// True when the fix iOS already has puts you outside the system. The home
+    /// stop is real and its buses are really running; they are just a thousand
+    /// miles from here, and showing their times as though they were yours is
+    /// the one thing this card must not do.
+    private(set) var homeOutOfArea = false
+
     /// The journey the card is actually for.
     static let homeRoutes = ["23", "28"]
     static let homeDestination = "Ruggles"
@@ -201,6 +219,7 @@ final class Transit {
         homeArrivals = home.arrivals
         homeFetchedAt = home.fetchedAt
         homeIsStale = home.fetchedAt != nil
+        homeOutOfArea = Self.outOfArea(finder.cachedCoordinate, from: TransitStop.fallback)
     }
 
     // MARK: The home card
@@ -231,9 +250,16 @@ final class Transit {
         return preferred.isEmpty ? Array(thatWay.prefix(2)) : preferred
     }
 
-    /// Reads the home stop and nothing else. No location, ever.
+    /// Reads the home stop and nothing else. Never asks for a location, though
+    /// it will use one iOS already has to tell whether the answer is worth
+    /// fetching at all.
     func refreshHomeStop() async {
         let stop = TransitStop.fallback
+        homeOutOfArea = Self.outOfArea(finder.cachedCoordinate, from: stop)
+
+        // Nowhere near the system: no request to make, and nothing its answer
+        // could usefully say.
+        guard !homeOutOfArea else { return }
 
         do {
             homeArrivals = try await MBTA.arrivals(at: stop.queryIDs)
@@ -252,6 +278,15 @@ final class Transit {
     }
 
     // MARK: Reading
+
+    /// Far enough from the home stop that no MBTA service reaches you.
+    /// Unknown location is not out of area: without a fix the honest answer is
+    /// the home stop, which is what this card has always shown.
+    static func outOfArea(_ here: CLLocationCoordinate2D?, from stop: TransitStop) -> Bool {
+        guard let here else { return false }
+        return MBTA.distance(here.latitude, here.longitude,
+                             stop.latitude, stop.longitude) > TransitStop.serviceRadiusMetres
+    }
 
     /// Arrivals still in the future. A cached set goes out of date just by
     /// sitting there, and a bus that has already gone is worse than nothing.

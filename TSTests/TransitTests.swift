@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import Testing
 @testable import TS
@@ -288,5 +289,34 @@ struct TransitTests {
         let covered = merged.flatMap(\.queryIDs)
 
         #expect(Set(covered) == Set(all.map(\.id)))
+    }
+}
+
+/// Whether the home card should show Boston times at all. The card never asks
+/// for a location, so this runs on whatever fix iOS already had.
+struct TransitOutOfAreaTests {
+
+    private func at(_ lat: Double, _ lon: Double) -> CLLocationCoordinate2D {
+        CLLocationCoordinate2D(latitude: lat, longitude: lon)
+    }
+
+    @Test func noFixIsNotOutOfArea() {
+        // The card has always shown the home stop when it does not know where
+        // you are, and not knowing is not evidence of being far away.
+        #expect(!Transit.outOfArea(nil, from: .fallback))
+    }
+
+    @Test func standingAtTheStopIsInArea() {
+        #expect(!Transit.outOfArea(at(42.3307665, -71.0888135), from: .fallback))
+    }
+
+    @Test func elsewhereInGreaterBostonIsStillInArea() {
+        // Providence is about 65km out and the commuter rail reaches it.
+        #expect(!Transit.outOfArea(at(41.8240, -71.4128), from: .fallback))
+    }
+
+    @Test func anotherStateIsOutOfArea() {
+        // Cary, North Carolina: a thousand kilometres and no MBTA service.
+        #expect(Transit.outOfArea(at(35.7915, -78.7811), from: .fallback))
     }
 }

@@ -121,6 +121,9 @@ struct TransitDoorCard: View {
     let emptyMessage: String
     /// Set only when the times on show are older than the last attempt.
     let staleNote: String?
+    /// You are outside the system. Arrival times would be real and wholly
+    /// irrelevant, so they are not shown at all.
+    var outOfArea = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -132,7 +135,13 @@ struct TransitDoorCard: View {
 
             Spacer(minLength: 10)
 
-            if lines.isEmpty {
+            if outOfArea {
+                Text("you are not in Boston \u{2014} the mbta cannot help here")
+                    .font(.system(.footnote, weight: .bold))
+                    .foregroundStyle(Palette.bone.opacity(0.52))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            } else if lines.isEmpty {
                 Text(emptyMessage)
                     .font(.system(.footnote, weight: .bold))
                     .foregroundStyle(Palette.bone.opacity(0.52))

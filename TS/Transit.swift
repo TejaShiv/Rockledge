@@ -24,6 +24,11 @@ nonisolated struct TransitStop: Codable, Equatable, Identifiable {
     /// The default stop, already paired with the far side of the street,
     /// since location being off must not cost you a direction. The point is
     /// midway between the two.
+    /// How far from the home stop still counts as inside the system. Eighty
+    /// kilometres clears the far end of the commuter rail and still leaves
+    /// anywhere in another state comfortably outside.
+    static let serviceRadiusMetres: Double = 80_000
+
     static let fallback = TransitStop(
         id: "11149",
         name: "Malcolm X Blvd @ O'Bryant HS",

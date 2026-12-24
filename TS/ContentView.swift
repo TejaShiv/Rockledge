@@ -90,7 +90,8 @@ struct ContentView: View {
                             TransitDoorCard(
                                 lines: transitLines,
                                 emptyMessage: "no buses to ruggles right now",
-                                staleNote: transitStaleNote
+                                staleNote: transitStaleNote,
+                                outOfArea: transit.homeOutOfArea
                             )
                         }
                         .buttonStyle(.plain)
