@@ -363,44 +363,21 @@ cleanup() {
 
 # -- drift --------------------------------------------------------------
 
-# tools/drift sets the simulated location through the same channel this job
-# depends on: it piggybacks remoted's tunnel. The worry was that the two
-# evict each other, leaving a phone on the desk looking unreachable.
+# There used to be a guard here that stopped drift, the location helper,
+# before touching the device: the worry was that it and this job evict each
+# other over remoted's tunnel.
 #
-# That has never actually happened here — the probe and the install both
-# succeed with drift's tunnel up. So drift is no longer stopped on every
-# run. It is stopped only after the probe has already failed, as a second
-# opinion before the run gives up, and put back on the way out.
-DRIFT_WAS_RUNNING=0
+# It is gone, for two reasons. The conflict has never once appeared — the
+# probe, the build and the install have all succeeded with drift's tunnel
+# up, most recently on the run that re-signed this build. And drift now
+# lives outside this repository, so the guard's paths pointed at a folder
+# that no longer exists: it could neither find drift to stop it nor find
+# the launcher to start it again.
+#
+# If a phone that is genuinely on the desk ever does read as unreachable,
+# the probe below already says so and arms a retry, which is visible in
+# this log rather than silent.
 
-# Returns 1 when there was nothing to stop, so the caller can tell a real
-# absence from a drift-shaped one.
-pause_drift() {
-    /usr/bin/pgrep -f "tools/drift/driftd.py" > /dev/null 2>&1 || return 1
-    DRIFT_WAS_RUNNING=1
-    log "stopping drift so it releases the device"
-    /usr/bin/pkill -f "tools/drift/driftd.py" 2>/dev/null
-    /bin/sleep 2
-    # The tunnel and the location session are its children, and outlive it
-    # when it goes down hard.
-    /usr/bin/pkill -f "simulate-location" 2>/dev/null
-    /usr/bin/pkill -f "remote start-tunnel" 2>/dev/null
-    /bin/sleep 1
-    return 0
-}
-
-resume_drift() {
-    [ "$DRIFT_WAS_RUNNING" -eq 1 ] || return 0
-    DRIFT_WAS_RUNNING=0
-    # Through drift's own launcher, which double-forks so the daemon
-    # outlives this script. `nohup ... &` did not: launchd reaped it along
-    # with the run, so "drift restarted" kept being logged for a drift that
-    # was already gone. It also wrote the log to this job's state dir
-    # instead of drift's, which hid the whole thing.
-    "$REPO/tools/drift/drift" start > /dev/null 2>&1
-    log "drift restarted"
-    return 0
-}
 
 # ================================================================== run
 
@@ -418,7 +395,7 @@ if ! /bin/mkdir "$LOCK" 2>/dev/null; then
         exit 0
     fi
 fi
-trap 'resume_drift; /bin/rmdir "$LOCK" 2>/dev/null' EXIT
+trap '/bin/rmdir "$LOCK" 2>/dev/null' EXIT
 
 rotate_log
 beat
@@ -472,16 +449,8 @@ probe_device() {
         --device "$DEVICE_UDID" --timeout 45 > /dev/null 2>&1
 }
 
-# Only a failed probe is worth suspecting drift over, and only then is it
-# worth tearing down a location the phone is currently holding.
 DEVICE_AWAY=0
-if ! probe_device; then
-    if pause_drift && probe_device; then
-        log "drift was holding the tunnel; carrying on without it"
-    else
-        DEVICE_AWAY=1
-    fi
-fi
+probe_device || DEVICE_AWAY=1
 
 if [ "$DEVICE_AWAY" -eq 1 ]; then
 
