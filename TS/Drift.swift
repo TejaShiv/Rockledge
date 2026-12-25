@@ -20,6 +20,13 @@ final class Drift {
     private(set) var coord: CLLocationCoordinate2D?
     private(set) var note = ""
     private(set) var reachable = false
+
+    /// Whether the helper currently holds a tunnel to this phone. The helper
+    /// answers on its port whether or not it does, so a reply no longer means
+    /// a location can be set. Starts true so the controls are not greyed out
+    /// before the first reply arrives.
+    private(set) var tunnelUp = true
+
     var busy = false
 
     /// A place you starred. Tapping one only moves the map — setting the
@@ -123,6 +130,9 @@ final class Drift {
             self.coord = status.coord.map {
                 CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon)
             }
+            // An older helper sends no tunnel at all; treat that as up, so
+            // this stays no worse than before it reported one.
+            self.tunnelUp = status.tunnel?.alive ?? true
             self.note = status.device.name
         }
     }
@@ -132,6 +142,7 @@ final class Drift {
             try await client.set(latitude: target.latitude, longitude: target.longitude)
             self.active = true
             self.coord = target
+            self.tunnelUp = true     // it answered, so it had one
             self.note = "moved"
         }
     }
@@ -141,6 +152,7 @@ final class Drift {
             try await client.clear()
             self.active = false
             self.coord = nil
+            self.tunnelUp = true
             self.note = "cleared"
         }
     }
