@@ -195,9 +195,20 @@ final class Drift {
     struct Status: Decodable {
         struct Device: Decodable { let name: String }
         struct Coord: Decodable { let lat: Double; let lon: Double }
+        struct Tunnel: Decodable { let alive: Bool }
         let device: Device
         let active: Bool
         let coord: Coord?
+        /// Optional so a helper that predates this field still decodes.
+        let tunnel: Tunnel?
+        /// Why there is no tunnel, in the helper's words. Separate from the
+        /// errors about holding a coordinate.
+        let lastStartError: String?
+
+        enum CodingKeys: String, CodingKey {
+            case device, active, coord, tunnel
+            case lastStartError = "last_start_error"
+        }
     }
 
     struct Client {
