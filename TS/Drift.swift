@@ -117,6 +117,9 @@ final class Drift {
 
     var subtitle: String {
         if !reachable { return note.isEmpty ? "daemon unreachable" : note }
+        // Before the coordinate, because a drift the helper can no longer
+        // reach is not a location you are holding.
+        if !tunnelUp { return "phone not reachable" }
         if let coord { return String(format: "%.4f, %.4f", coord.latitude, coord.longitude) }
         return "real location"
     }

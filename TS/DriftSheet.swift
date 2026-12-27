@@ -382,7 +382,9 @@ private struct DriftReadout: View {
     }
 
     private var tint: Color {
-        if !drift.reachable { return Palette.bone.opacity(0.25) }
+        // A helper with no tunnel is as good as unreachable for anything you
+        // might do from here, so it reads the same.
+        if !drift.reachable || !drift.tunnelUp { return Palette.bone.opacity(0.25) }
         return drift.active ? Palette.redHot : Palette.bone.opacity(0.45)
     }
 }
