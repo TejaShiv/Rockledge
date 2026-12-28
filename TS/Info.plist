@@ -39,6 +39,12 @@
 	     gates local-network access behind its own prompt. -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connects to a helper on your Mac to set the device location.</string>
+	<!-- iOS 14 and later will not let NWBrowser see a service type unless it
+	     is declared here, and it fails silently rather than complaining. -->
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_drift._tcp</string>
+	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
