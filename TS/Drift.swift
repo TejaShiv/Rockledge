@@ -27,6 +27,11 @@ final class Drift {
     /// before the first reply arrives.
     private(set) var tunnelUp = true
 
+    /// The address Bonjour last found the helper at. Preferred over the typed
+    /// one, and left alone until a call actually fails, so a working setup is
+    /// never disturbed by a lookup.
+    private(set) var discovered: String?
+
     var busy = false
 
     /// A place you starred. Tapping one only moves the map — setting the
@@ -112,6 +117,15 @@ final class Drift {
         return String(format: "%.3f, %.3f", target.latitude, target.longitude)
     }
 
+    /// Where calls actually go: whatever Bonjour found, else what you typed.
+    var endpoint: String { Self.endpoint(discovered: discovered, typed: host) }
+
+    /// Kept pure so the preference can be checked without a network.
+    static func endpoint(discovered: String?, typed: String) -> String {
+        guard let discovered, !discovered.isEmpty else { return typed }
+        return discovered
+    }
+
     /// What the health tile shows.
     var tileText: String { active ? "on" : "—" }
 
@@ -160,12 +174,31 @@ final class Drift {
         }
     }
 
+    /// Runs the call, and when it fails asks Bonjour whether the helper has
+    /// moved, then tries once more at the address it gives back.
+    ///
+    /// A helper that is genuinely off costs one failed call, one lookup and
+    /// one more failed call. That is the price of never having to retype an
+    /// address after the Mac takes a new lease or joins a hotspot, and it is
+    /// only paid on the failing path.
+    private func attempt(_ timeout: TimeInterval,
+                         _ body: (Client) async throws -> Void) async throws {
+        let first = endpoint
+        do {
+            try await body(Client(host: first, timeout: timeout))
+        } catch {
+            guard let found = await DriftDiscovery.find(), found != first else { throw error }
+            discovered = found
+            try await body(Client(host: found, timeout: timeout))
+        }
+    }
+
     private func run(timeout: TimeInterval = 90,
                      _ body: (Client) async throws -> Void) async {
         busy = true
         defer { busy = false }
         do {
-            try await body(Client(host: host, timeout: timeout))
+            try await attempt(timeout, body)
             reachable = true
         } catch {
             reachable = false
@@ -187,13 +220,12 @@ final class Drift {
 
     private func launch(_ body: @escaping (Client) async throws -> Void) {
         inFlight?.cancel()
-        let target = Client(host: host)
         inFlight = Task { [weak self] in
             guard let self else { return }
             self.busy = true
             defer { self.busy = false }
             do {
-                try await body(target)
+                try await self.attempt(90, body)
                 self.reachable = true
             } catch is CancellationError {
                 return

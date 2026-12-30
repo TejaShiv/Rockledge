@@ -71,3 +71,37 @@ struct DriftStatusTests {
         #expect(status.coord?.lon == -78.81477)
     }
 }
+
+
+/// Which address the app dials.
+///
+/// Discovery is preferred over the typed address, because the typed one goes
+/// stale the moment the Mac changes network and nobody remembers to update
+/// it. The typed one stays as the fallback for a network where Bonjour is
+/// blocked, so it must still win when discovery has found nothing.
+@MainActor
+struct DriftEndpointTests {
+
+    @Test func theTypedAddressIsUsedWhenNothingHasBeenFound() {
+        #expect(Drift.endpoint(discovered: nil, typed: "192.168.1.242:8765")
+                == "192.168.1.242:8765")
+    }
+
+    @Test func aDiscoveredAddressWins() {
+        #expect(Drift.endpoint(discovered: "172.20.10.2:8765", typed: "192.168.1.242:8765")
+                == "172.20.10.2:8765")
+    }
+
+    /// An empty string is not an address. Treating it as one would send every
+    /// call to ":8765" and report the helper as unreachable for ever.
+    @Test func anEmptyDiscoveryIsIgnored() {
+        #expect(Drift.endpoint(discovered: "", typed: "192.168.1.242:8765")
+                == "192.168.1.242:8765")
+    }
+
+    @Test func theServiceTypeMatchesWhatTheHelperRegisters() {
+        // driftd registers SERVICE_TYPE = "_drift._tcp"; a mismatch here finds
+        // nothing at all, silently, which is the hardest kind to notice.
+        #expect(DriftDiscovery.serviceType == "_drift._tcp")
+    }
+}
