@@ -109,7 +109,9 @@ struct DriftSheet: View {
                 }
         } else {
             Button { editingHost = true } label: {
-                Text(drift.host)
+                // The address in use, which may be one Bonjour found rather
+                // than the one typed. Tapping still edits the typed fallback.
+                Text(drift.endpoint)
                     .font(.system(size: 9, weight: .black).monospaced())
                     .tracking(1.1)
                     .foregroundStyle(Palette.bone.opacity(0.25))
